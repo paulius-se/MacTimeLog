@@ -279,10 +279,10 @@ private struct EmailPreferences: View {
             }
             Section {
                 Text("""
-                To keep the columns aligned, MacTimeLog switches the draft to plain text (Format › Make Plain Text). \
-                This needs MacTimeLog enabled in System Settings › Privacy & Security › \
-                Accessibility. Without it, press ⇧⌘T in the draft yourself, or set Mail › Settings › Composing › \
-                Message format to Plain Text.
+                To keep the columns aligned, MacTimeLog switches the draft to plain text (Format › Make Plain Text) \
+                and pastes the report into it. This needs MacTimeLog enabled in System Settings › Privacy & Security › \
+                Accessibility. Without it, the report is left on the clipboard: press ⇧⌘T in the draft, click into \
+                the body and press ⌘V.
                 """)
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)

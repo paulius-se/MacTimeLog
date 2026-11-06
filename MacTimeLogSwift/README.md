@@ -51,17 +51,33 @@ holds the recipient (`reports@example.com`), the sending account (`you@example.c
 template `Monthly report ({year}/{month})`. Year and month come from the report
 period. `{from}` and `{to}` are also available. Review the draft and click Send.
 
-- The email must be **plain text** or the columns collapse. MacTimeLog creates the draft
-  with the report and then chooses Format › Make Plain Text in Mail. (Inserting the text after
-  the draft opens would make Mail send it quoted, with `> ` on every line.) Mail's scripting
-  can't switch formats directly, so the app clicks the menu item, which needs MacTimeLog
-  enabled in System Settings › Privacy & Security › **Accessibility**.
-- Without that permission (or if the click fails) the draft is still created, with the text
-  in it. The app then asks you to press ⇧⌘T in the draft yourself.
+- The email must be **plain text** or the columns collapse. MacTimeLog creates an empty
+  draft, chooses Format › Make Plain Text in Mail, and **pastes** the report into the body,
+  then restores your clipboard. This needs MacTimeLog enabled in System Settings › Privacy &
+  Security › **Accessibility**, because Mail's scripting can't switch formats directly.
+- The report is pasted rather than set through Mail's `content` property, because Mail
+  treats scripted content as "shared content". It then shows the text indented, adds a
+  leading blank line, loses tabs, and can send it quoted with `> ` on every line.
+- Without the permission (or if pasting fails) the empty draft is still created and the
+  report is left on the clipboard. Press ⇧⌘T, click into the body and press ⌘V.
 - On first use macOS asks to let MacTimeLog control Mail and System Events (Privacy &
-  Security › Automation). Because the app is ad-hoc signed, macOS may forget these
-  permissions after a rebuild. For Accessibility, remove MacTimeLog from the list and add it
-  again.
+  Security › Automation).
+
+## Code signing and permissions
+
+macOS keeps Accessibility and Automation permissions only for the same signing identity.
+`scripts/build-app.sh` therefore signs with the local self-signed certificate
+**MacTimeLog Local Signing** from your login keychain, so permissions survive rebuilds.
+
+- If that certificate is missing, the script falls back to ad-hoc signing. You then have to
+  grant permissions again after every rebuild: remove MacTimeLog under Accessibility and add
+  it again.
+- Override the identity with `SIGN_IDENTITY="Name" scripts/build-app.sh`, or use
+  `SIGN_IDENTITY=-` for ad-hoc signing.
+- To recreate the certificate on another Mac, make a self-signed certificate with the code
+  signing extended key usage (for example with `openssl req -x509 …`, exported as .p12) and
+  import it with `security import id.p12 -k ~/Library/Keychains/login.keychain-db -T /usr/bin/codesign`.
+- To remove it, delete "MacTimeLog Local Signing" (certificate and key) in Keychain Access.
 
 ## Jira sync (gtimelog2jira)
 
@@ -107,5 +123,5 @@ Sources/MacTimeLogCore/   pure logic (log format, day session, statistics, repor
 Sources/MacTimeLog/       SwiftUI/AppKit UI
 Tests/                    Swift Testing tests (`swift test`)
 Resources/                Info.plist, app icon
-scripts/build-app.sh      bundles, ad-hoc signs and optionally installs the .app
+scripts/build-app.sh      bundles, signs (local certificate or ad-hoc) and optionally installs the .app
 ```

@@ -168,12 +168,12 @@ struct ReportsView: View {
             return
         }
         do {
-            let plainText = try MailDraft.create(
+            let outcome = try MailDraft.create(
                 subject: ReportEmail.subject(template: prefs.emailSubjectTemplate, from: stats.from, to: stats.to),
                 body: ReportText.make(stats),
                 recipients: recipients,
                 sender: prefs.emailSender.trimmingCharacters(in: .whitespaces))
-            showPlainTextFallback(for: plainText)
+            showPlainTextFallback(for: outcome)
         } catch {
             let alert = NSAlert()
             alert.messageText = "Couldn't create the email"
@@ -182,26 +182,21 @@ struct ReportsView: View {
         }
     }
 
-    /// The draft exists either way; if it couldn't be switched to plain text, say why and how to fix it.
-    private func showPlainTextFallback(for result: MailDraft.PlainTextResult) {
-        let reason: String
-        switch result {
-        case .converted, .alreadyPlain:
-            return
-        case .noAccessibilityPermission:
-            reason = "MacTimeLog doesn't have Accessibility permission, which it needs to choose Format › Make Plain Text in Mail."
-        case .failed(let detail):
-            reason = "Switching the draft to plain text failed (\(detail))."
-        }
+    /// The draft exists either way; if the report couldn't be pasted automatically, it is on the
+    /// clipboard and the user is told how to finish.
+    private func showPlainTextFallback(for outcome: MailDraft.Outcome) {
+        guard case let .needsManualPaste(reason, alreadyPlain) = outcome else { return }
+        let steps = alreadyPlain
+            ? "In the Mail draft, click into the message body and press ⌘V."
+            : "In the Mail draft, press ⇧⌘T (Format › Make Plain Text), click into the message body and press ⌘V."
         let alert = NSAlert()
-        alert.messageText = "Draft created — make it plain text before sending"
+        alert.messageText = "Draft created — paste the report"
         alert.informativeText = """
         \(reason)
 
-        In the Mail draft, press ⇧⌘T (Format › Make Plain Text) so the report columns stay aligned.
+        The report is on the clipboard. \(steps)
 
-        To let MacTimeLog do this automatically, enable MacTimeLog in System Settings › Privacy & Security › \
-        Accessibility. After a rebuild of the app you may need to remove and re-add it there.
+        To let MacTimeLog do this automatically, enable MacTimeLog in System Settings › Privacy & Security › Accessibility.
         """
         alert.addButton(withTitle: "OK")
         alert.addButton(withTitle: "Open Accessibility Settings")
