@@ -44,8 +44,17 @@ if COMMIT="$(git rev-parse --short HEAD 2>/dev/null)"; then
     plutil -replace CFBundleVersion -string "$COMMIT" "$APP/Contents/Info.plist"
 fi
 
-echo "==> Signing (ad-hoc)"
-codesign --force --sign - --options runtime --entitlements Resources/MacTimeLog.entitlements "$APP"
+# Sign with a stable local identity when available, so macOS keeps Accessibility and
+# Automation permissions across rebuilds (it ties them to the signing certificate).
+# Ad-hoc signatures change with every build, so permissions would have to be re-granted.
+# Override with SIGN_IDENTITY="Name" (or SIGN_IDENTITY=- for ad-hoc).
+SIGN_IDENTITY="${SIGN_IDENTITY:-MacTimeLog Local Signing}"
+if [[ "$SIGN_IDENTITY" != "-" ]] && ! security find-certificate -c "$SIGN_IDENTITY" >/dev/null 2>&1; then
+    echo "    (signing identity \"$SIGN_IDENTITY\" not found in keychain; using ad-hoc signing)"
+    SIGN_IDENTITY="-"
+fi
+echo "==> Signing (${SIGN_IDENTITY/#-/ad-hoc})"
+codesign --force --sign "$SIGN_IDENTITY" --options runtime --entitlements Resources/MacTimeLog.entitlements "$APP"
 codesign --verify --strict "$APP"
 
 echo "==> Architectures: $(lipo -archs "$APP/Contents/MacOS/MacTimeLog")"
