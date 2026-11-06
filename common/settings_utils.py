@@ -23,3 +23,4 @@ def initAppDirs(settings, app_name):
     settings.USER_PREFS_PATH = '{0}/{1}'.format(APP_DIR, 'user_prefs.ini')
     settings.PROJECTS_DATA_PATH = '{0}/{1}'.format(APP_DIR, 'projects')
     settings.SLACKING_DATA_PATH = '{0}/{1}'.format(APP_DIR, 'slacking')
+    settings.REPORT_PATH = '{0}/{1}'.format(APP_DIR, 'report.txt')

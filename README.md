@@ -4,7 +4,7 @@ MacTimeLog is a simple time tracking tool for Mac OS X.
 
 To build MacTimeLog run:
 
-    python setup.py py2app
+    sudo python setup.py py2app
 
 
 # Development

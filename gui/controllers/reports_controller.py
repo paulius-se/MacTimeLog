@@ -4,6 +4,12 @@
 #
 #  Copyright 2009 Artem Yunusov. All rights reserved.
 #
+# from plain_text_driver import PlainTextDriver
+import settings
+from user_prefs import userPrefs
+import os
+import io
+
 import datetime
 import objc
 from Foundation import *
@@ -13,7 +19,6 @@ from stats import Statistics
 from common.formatter_helpers import (secToTimeStr, nsDateToDatetime,
         datetimeToNSDate)
 from tasks import Timings
-
 
 class ReportsController(NSWindowController):
 
@@ -38,6 +43,8 @@ class ReportsController(NSWindowController):
     dpkrTo = objc.IBOutlet("dpkrTo")
 
     btnShow = objc.IBOutlet("btnShow")
+
+    btnToFile = objc.IBOutlet("btnToFile")
 
     startDate = Timings.workStartDateTime()
 
@@ -80,12 +87,19 @@ class ReportsController(NSWindowController):
         self.graphView.setScrollView(self.scrollView)
 
         stat = Statistics(self.startDate, self.endDate)
-
+        filename = "/tmp/report.txt"
+        #fileWrite = io.open(filename, 'w', encoding='utf-8')
         if self.reportType == "tasks":
+            #fileWrite = io.open(filename, 'w', encoding='utf-8')
             self.graphView.setData(stat.countTasks(), self.reportType)
+            row_format = '{0} {1}'
+            print "\n"
+            print row_format.format("Total work done this month:", secToTimeStr(stat.totalWork))
 
         elif self.reportType == "projects":
             self.graphView.setData(stat.countProjects(), self.reportType)
+            #fileWrite(row_format.format("Total work done:", secToTimeStr(stat.totalWork)))
+            #fileWrite.close()
 
         elif self.reportType == "slacking":
             self.graphView.setData(stat.countSlacking(), self.reportType)
@@ -96,6 +110,22 @@ class ReportsController(NSWindowController):
         self.lblSlackTotal.setStringValue_(secToTimeStr(stat.totalSlacking))
         self.lblAvgSlack.setStringValue_(secToTimeStr(stat.avgSlacking))
         self.graphView.setNeedsDisplay_(True)
+        #print "\n\nTotal work done:\t\t\t\t%s" % secToTimeStr(stat.totalWork)
+
+    def generateReport(self, stat):
+        #stat = Statistics(self.startDate, self.endDate)
+        reportPath = "~/report.txt" #settings.REPORT_PATH
+        #if not os.path.exists(reportPath):
+        #with open(reportPath, "w") as log:
+        #data =  "%s   %s" % (date.strftime(userPrefs.dateFormat), '[Activity]')
+        data = "[Activity]"
+        with open(reportPath, "a") as rep:
+            rep.write(data.encode( "utf-8" ) + "\n")
+        #_driver = PlainTextDriver(settings.REPORT_PATH,
+        #    userPrefs.dateFormat, 16, userPrefs.projectSeparator)
+        #print(stat)
+        #_driver.writeTask(stat.totalWork, 'task', 'projectName')
+        #os.system(userPrefs.logEditCommand % reportPath)
 
 #    def windowDidBecomeMain_(self, sender):
 #        self.generateChart()
@@ -167,3 +197,15 @@ class ReportsController(NSWindowController):
                 nsDateToDatetime(self.dpkrTo.dateValue()) +
                     datetime.timedelta(days=1))
         self.generateChart()
+        self.generateReport()
+
+    @objc.IBAction
+    def reportToFile_(self, sender):
+        self.startDate = Timings.combineDateWithTime(
+                nsDateToDatetime(self.dpkrFrom.dateValue()))
+
+        self.endDate = Timings.combineDateWithTime(
+                nsDateToDatetime(self.dpkrTo.dateValue()) +
+                    datetime.timedelta(days=1))
+        self.generateReport()
+        
