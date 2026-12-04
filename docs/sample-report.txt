@@ -1,0 +1,23 @@
+ACME:
+
+ACME-101 search filters: implementation                                 09:40
+ACME-112 fix date parsing in CSV import                                 06:05
+sprint planning and backlog grooming                                    05:20
+ACME-118 investigate slow dashboard query                               04:50
+code reviews                                                            04:02
+ACME-101 search filters: code review fixes                              03:15
+ACME-120 unit tests for export service                                  02:30
+ACME-125 update API documentation                                       01:45
+
+
+Internal:
+
+laptop setup and VPN                                                    01:10
+monthly time report                                                     00:45
+
+Total work done this month:	39:22
+
+By Category:
+
+ACME                                                                    37:27
+Internal                                                                01:55
