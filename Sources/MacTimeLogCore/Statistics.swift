@@ -133,8 +133,8 @@ public enum ReportPeriod: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// Plain-text report in the format of the monthly reports in ~/reports
-/// (e.g. `2026-10.txt`), with all durations aligned in one column:
+/// Plain-text report (e.g. `2026-10.txt`, see docs/sample-report.txt), with all durations
+/// aligned in one column:
 ///
 ///     ACME:
 ///

@@ -260,8 +260,8 @@ private struct EmailPreferences: View {
         @Bindable var prefs = model.prefs
         Form {
             Section {
-                TextField("To", text: $prefs.emailRecipients, prompt: Text(ReportEmail.defaultRecipients))
-                TextField("From account", text: $prefs.emailSender, prompt: Text(ReportEmail.defaultSender))
+                TextField("To", text: $prefs.emailRecipients, prompt: Text(ReportEmail.exampleRecipients))
+                TextField("From account", text: $prefs.emailSender, prompt: Text(ReportEmail.exampleSender))
                 TextField("Subject", text: $prefs.emailSubjectTemplate, prompt: Text(ReportEmail.defaultSubjectTemplate))
                 LabeledContent("Last month’s subject") {
                     Text(previewSubject).foregroundStyle(.secondary).textSelection(.enabled)

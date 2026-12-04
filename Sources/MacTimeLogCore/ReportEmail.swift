@@ -2,9 +2,15 @@ import Foundation
 
 /// Settings-driven pieces of the "email the report" feature.
 public enum ReportEmail {
-    public static let defaultRecipients = "reports@example.com"
-    public static let defaultSender = "you@example.com"
+    /// No recipient by default: set one in Settings › Email.
+    public static let defaultRecipients = ""
+    /// Empty means Mail's default account.
+    public static let defaultSender = ""
     public static let defaultSubjectTemplate = "Monthly report ({year}/{month})"
+
+    /// Placeholder examples shown in the empty Settings fields.
+    public static let exampleRecipients = "reports@example.com"
+    public static let exampleSender = "you@example.com"
 
     /// Placeholders: `{year}` (2026), `{month}` (10), `{from}` / `{to}` (2026-10-01 / 2026-10-31,
     /// the last day inclusive). Year and month come from the first day of the report.

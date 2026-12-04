@@ -33,7 +33,7 @@ A new working day begins at the "New working day starts at" time (06:00 by defau
 - Main window: Spent, Slacking, Left, Current and Work till counters, today's entries, project
   picker, and an activity field with autocomplete and inline completion.
 - Reports (⌘R): Today, Yesterday, This/Last Week, This/Last Month, Last 10/20/30 days or a
-  custom range, shown by Tasks, Projects or Slacking. **Export…** saves a plain-text report in the `monthly report` format (named e.g. `2026-10.txt` for a month; see
+  custom range, shown by Tasks, Projects or Slacking. **Export…** saves a plain-text report (named e.g. `2026-10.txt` for a month; see
   [docs/sample-report.txt](docs/sample-report.txt)), and
   **Copy as Text** puts one on the clipboard.
 - Settings (⌘,): working day length, day boundary, entry-time display, menu-bar timer,
@@ -43,14 +43,14 @@ A new working day begins at the "New working day starts at" time (06:00 by defau
 - Open the log in your default text editor (⌘L). Changes you make there are picked up
   automatically.
 - **Sync to Jira** (⌘J, or "Sync to Jira…" in Reports) runs
-  [gtimelog2jira](../gtimelog2jira) for a chosen period (see below).
+  [gtimelog2jira](https://github.com/ProgrammersOfVilnius/gtimelog2jira) for a chosen period (see below).
 
 ## Emailing a report
 
 **Reports › Email…** opens a draft in Apple Mail with the report as the body. Settings › Email
-holds the recipient (`reports@example.com`), the sending account (`you@example.com`) and the subject
-template `Monthly report ({year}/{month})`. Year and month come from the report
-period. `{from}` and `{to}` are also available. Review the draft and click Send.
+holds the recipients (e.g. `reports@example.com`), the sending account (e.g. `you@example.com`;
+leave it empty to use Mail's default account) and the subject template (default
+`Monthly report ({year}/{month})`). Year and month come from the report period. `{from}` and `{to}` are also available. Review the draft and click Send.
 
 - The email must be **plain text** or the columns collapse. MacTimeLog creates an empty
   draft, chooses Format › Make Plain Text in Mail, and **pastes** the report into the body,
